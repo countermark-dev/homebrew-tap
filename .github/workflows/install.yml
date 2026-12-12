@@ -1,0 +1,41 @@
+name: install
+
+# Installs the cask from this checkout on macOS and Linux, with an up to
+# date Homebrew, so a broken cask never reaches main.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install countermark from this checkout
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew update --quiet
+          tap="$(brew --repository)/Library/Taps/countermark-dev/homebrew-tap"
+          mkdir -p "$tap/Casks"
+          cp Casks/*.rb "$tap/Casks/"
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask countermark-dev/tap/countermark
+          countermark version
+          DO_NOT_TRACK=1 countermark demo --help > /dev/null
