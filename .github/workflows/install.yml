@@ -39,3 +39,12 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask countermark-dev/tap/countermark
           countermark version
           DO_NOT_TRACK=1 countermark demo --help > /dev/null
+
+      - name: Install countermark the way users do, from GitHub
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew uninstall --cask countermark
+          brew untap countermark-dev/tap
+          brew install countermark-dev/tap/countermark
+          countermark version
